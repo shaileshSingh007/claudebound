@@ -1,0 +1,330 @@
+#hud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  padding: 16px 18px;
+}
+
+.hud-plate {
+  background: var(--plate-bg);
+  border: 1px solid var(--plate-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(5, 10, 20, 0.42);
+  backdrop-filter: blur(6px);
+}
+
+/* Top-Left Telemetry */
+.hud-top-left {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 240px;
+}
+
+.altitude-card {
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent-gold);
+}
+
+.altitude-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.altitude-value {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.altitude-unit {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--accent-gold-strong);
+}
+
+.altitude-meta {
+  margin-top: 5px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.altitude-meta strong {
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+.meta-sep {
+  opacity: 0.45;
+}
+
+.zone-card {
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zone-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent-cyan);
+}
+
+.zone-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.checkpoint-card {
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.cp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.cp-dot.active {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan);
+}
+
+/* Top-Center Toasts */
+.hud-top-center {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-banner {
+  background: linear-gradient(90deg, rgba(12, 22, 38, 0.2), rgba(14, 25, 42, 0.9), rgba(12, 22, 38, 0.2));
+  border-top: 1px solid rgba(255, 226, 168, 0.45);
+  border-bottom: 1px solid rgba(255, 226, 168, 0.45);
+  padding: 8px 28px;
+  text-align: center;
+  animation: fadeSlideDown 0.3s ease;
+}
+
+.toast-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--accent-gold-strong);
+}
+
+.toast-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.cp-toast {
+  background: rgba(12, 36, 42, 0.9);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d8fffb;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 4px 16px rgba(77, 227, 214, 0.3);
+}
+
+.cp-toast-icon {
+  color: var(--accent-cyan);
+}
+
+/* Top-Right Action Buttons */
+.hud-top-right {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-icon-btn {
+  background: var(--plate-bg);
+  border: 1px solid var(--plate-border);
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 12px;
+  min-width: 40px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-icon-btn:hover {
+  background: rgba(34, 52, 78, 0.92);
+  border-color: var(--accent-gold);
+}
+
+/* Right-Side Vertical Progress Rail */
+.hud-progress-rail {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: rgba(12, 20, 34, 0.65);
+  border: 1px solid rgba(255, 226, 168, 0.22);
+  border-radius: 14px;
+  padding: 8px 6px;
+}
+
+.rail-label-top,
+.rail-label-bottom {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+}
+
+.rail-track {
+  position: relative;
+  width: 10px;
+  height: min(260px, 42dvh);
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.rail-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 0%;
+  background: linear-gradient(to top, #f5a623, #4de3d6, #fff2a8);
+  border-radius: 999px;
+  transition: height 0.08s linear;
+}
+
+.rail-best-mark {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 0%;
+  height: 2px;
+  background: var(--accent-gold-strong);
+  box-shadow: 0 0 6px var(--accent-gold);
+}
+
+.rail-player-pin {
+  position: absolute;
+  left: 50%;
+  bottom: 0%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(77, 227, 214, 0.85);
+}
+
+.rail-zone-tick {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Bottom Contextual Strip */
+.hud-bottom-center {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-pill {
+  background: rgba(15, 36, 48, 0.88);
+  border: 1px solid var(--accent-cyan);
+  border-radius: 999px;
+  padding: 5px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e6fffd;
+}
+
+.status-pill.warn {
+  background: rgba(62, 22, 20, 0.88);
+  border-color: var(--accent-coral);
+  color: #ffe2dc;
+}
+
+.status-pill.boost {
+  background: rgba(54, 42, 12, 0.9);
+  border-color: var(--accent-gold-strong);
+  color: #fff3c4;
+}
+
+.hint-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(10, 18, 30, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

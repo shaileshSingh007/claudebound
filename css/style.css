@@ -1,0 +1,151 @@
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('../assets/fonts/ChakraPetch-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('../assets/fonts/ChakraPetch-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Mono';
+  src: url('../assets/fonts/SpaceMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --ink: #f7f4ec;
+  --ink-muted: #c8d2de;
+  --plate-bg: rgba(16, 24, 38, 0.78);
+  --plate-border: rgba(255, 226, 168, 0.28);
+  --accent-gold: #f5b942;
+  --accent-gold-strong: #ffcf66;
+  --accent-cyan: #4de3d6;
+  --accent-coral: #ff6b57;
+  --shadow-deep: 0 12px 32px rgba(6, 11, 22, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #132238;
+  color: var(--ink);
+  font-family: var(--font-display);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#render-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button,
+select,
+input {
+  font-family: inherit;
+}
+
+.btn {
+  appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 12px 22px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #f5a623 0%, #e07b1a 100%);
+  border-color: #ffd98a;
+  color: #161410;
+  box-shadow: 0 6px 20px rgba(245, 166, 35, 0.35);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #ffc14d 0%, #ef8b24 100%);
+  box-shadow: 0 8px 26px rgba(245, 166, 35, 0.5);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #2cb8b0 0%, #1d8a99 100%);
+  border-color: #82f3ea;
+  color: #091c22;
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, #43d6cd 0%, #24a0b0 100%);
+}
+
+.btn-secondary {
+  background: rgba(24, 38, 58, 0.85);
+  border-color: rgba(255, 226, 168, 0.35);
+}
+
+.btn-secondary:hover {
+  background: rgba(36, 56, 84, 0.92);
+  border-color: var(--accent-gold);
+}
+
+.btn-ghost {
+  background: rgba(15, 24, 38, 0.65);
+  border-color: rgba(200, 218, 240, 0.25);
+  font-size: 14px;
+  padding: 10px 14px;
+}
+
+.btn-ghost:hover {
+  background: rgba(30, 46, 70, 0.85);
+  border-color: var(--accent-cyan);
+}
