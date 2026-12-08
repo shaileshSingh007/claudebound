@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready">
+  <title>Cloudbound Summit — The Endless Climb</title>
+
+  <script src="https://www.gstatic.com/pillowfort/storage/v1.js" crossorigin="anonymous"></script><script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/", "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"}}</script>
+  <script src="https://www.gstatic.com/pillowfort/touch-gamepad/v1.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/mobile-controls.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="render-canvas" aria-label="Cloudbound Summit 3D viewport"></canvas>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud-layer" class="hidden" aria-live="polite">
+      <div class="hud-top-left">
+        <div class="hud-plate altitude-card">
+          <div class="altitude-row">
+            <span class="altitude-value" id="hud-height">0.0</span>
+            <span class="altitude-unit">m</span>
+          </div>
+          <div class="altitude-meta">
+            <span>BEST <strong id="hud-best">0.0m</strong></span>
+            <span class="meta-sep">•</span>
+            <span>TIME <strong id="hud-time">00:00</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-plate zone-card">
+          <span class="zone-tag" id="hud-zone-num">ZONE 1/8</span>
+          <span class="zone-name" id="hud-zone-name">The Forgotten Ground</span>
+        </div>
+
+        <div class="hud-plate checkpoint-card" id="hud-checkpoint-card">
+          <span class="cp-dot" id="hud-cp-dot"></span>
+          <span id="hud-cp-text">Base Camp (0m)</span>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="zone-banner" class="toast-banner hidden">
+          <div class="toast-kicker" id="zone-banner-kicker">ENTERING ZONE 2</div>
+          <div class="toast-title" id="zone-banner-title">The Construction Climb</div>
+        </div>
+        <div id="checkpoint-toast" class="cp-toast hidden">
+          <span class="cp-toast-icon">✦</span>
+          <span id="checkpoint-toast-text">Checkpoint Activated!</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <button id="btn-hud-checkpoint" class="hud-icon-btn" title="Respawn at Checkpoint (R)" type="button">
+          ↺ CP
+        </button>
+        <button id="btn-hud-mute" class="hud-icon-btn" title="Toggle Audio (M)" type="button">
+          ♪ ON
+        </button>
+        <button id="btn-hud-pause" class="hud-icon-btn" title="Pause (Esc)" type="button">
+          ❚❚
+        </button>
+      </div>
+
+      <!-- Vertical Altitude Progress Bar -->
+      <div class="hud-progress-rail" aria-label="Vertical climbing progress">
+        <div class="rail-label-top">480m</div>
+        <div class="rail-track" id="hud-rail-track">
+          <div class="rail-fill" id="hud-rail-fill"></div>
+          <div class="rail-best-mark" id="hud-rail-best" title="Personal Best"></div>
+          <div class="rail-player-pin" id="hud-rail-pin"></div>
+        </div>
+        <div class="rail-label-bottom">0m</div>
+      </div>
+
+      <!-- Bottom Contextual Prompt -->
+      <div class="hud-bottom-center">
+        <div id="hud-climb-badge" class="status-pill hidden">
+          PRESS E TO CLIMB LEDGE
+        </div>
+        <div id="hud-glider-badge" class="status-pill hidden">
+          GLIDER ACTIVE — Steer with WASD
+        </div>
+        <div id="hud-fall-badge" class="status-pill warn hidden">
+          FALLING — Press E or Space to Glide!
+        </div>
+        <div id="hud-boost-badge" class="status-pill boost hidden">
+          MYSTERY BOOST ACTIVE
+        </div>
+        <div id="hud-hint-bar" class="hint-strip">
+          <span>WASD Move</span>
+          <span>SHIFT Sprint</span>
+          <span>SPACE Jump (Hold)</span>
+          <span>C Crouch</span>
+          <span>E Climb / Glide</span>
+          <span>Mouse Look</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="menu-overlay">
+      <div class="menu-backdrop-vignette"></div>
+      <div class="title-panel">
+        <div class="title-hero">
+          <div class="title-eyebrow">VERTICAL CLIMBING ADVENTURE</div>
+          <h1 class="game-title">CLOUDBOUND<br><span>SUMMIT</span></h1>
+          <p class="title-tagline">
+            Ascend 480 meters across 8 floating worlds. Every ledge counts—deploy your glider if you slip.
+          </p>
+        </div>
+
+        <div class="title-controls">
+          <div class="menu-stats-strip" id="menu-stats-strip">
+            <div class="stat-chip">
+              <span class="stat-label">PERSONAL BEST</span>
+              <span class="stat-val" id="menu-best-height">0.0 m</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-label">SUMMIT RECORD</span>
+              <span class="stat-val" id="menu-best-time">--:--</span>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="btn btn-primary" type="button">PLAY</button>
+            <button id="btn-continue" class="btn btn-accent hidden" type="button">CONTINUE CLIMB</button>
+            <button id="btn-restart-main" class="btn btn-secondary hidden" type="button">NEW CLIMB</button>
+            <div class="menu-sub-row">
+              <button id="btn-settings-main" class="btn btn-ghost" type="button">SETTINGS</button>
+              <button id="btn-controls-main" class="btn btn-ghost" type="button">CONTROLS</button>
+              <button id="btn-credits-main" class="btn btn-ghost" type="button">CREDITS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-menu" class="menu-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-kicker">EXPEDITION PAUSED</div>
+        <h2 class="modal-title">PAUSE</h2>
+        <div class="pause-summary">
+          <div>Altitude: <strong id="pause-height">0.0 m</strong></div>
+          <div>Zone: <strong id="pause-zone">The Forgotten Ground</strong></div>
+        </div>
+        <div class="modal-stack">
+          <button id="btn-resume" class="btn btn-primary" type="button">RESUME CLIMB</button>
+          <button id="btn-respawn-cp" class="btn btn-accent" type="button">RESTART FROM CHECKPOINT</button>
+          <button id="btn-restart-pause" class="btn btn-secondary" type="button">RESTART FROM BOTTOM</button>
+          <button id="btn-settings-pause" class="btn btn-ghost" type="button">SETTINGS</button>
+          <button id="btn-main-menu-pause" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="menu-overlay hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-kicker">PREFERENCES</div>
+        <h2 class="modal-title">SETTINGS</h2>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Camera Sensitivity</span>
+            <div class="setting-control">
+              <input id="opt-cam-sens" type="range" min="0.3" max="2.5" step="0.1" value="1.0">
+              <span id="val-cam-sens">1.0</span>
+            </div>
+          </label>
+          <label class="setting-row">
+            <span>Movement Sensitivity</span>
+            <div class="setting-control">
+              <input id="opt-move-sens" type="range" min="0.6" max="1.5" step="0.1" value="1.0">
+              <span id="val-move-sens">1.0</span>
+            </div>
+          </label>
+          <label class="setting-row">
+            <span>Sound Volume</span>
+            <div class="setting-control">
+              <input id="opt-sfx-vol" type="range" min="0" max="1" step="0.05" value="0.75">
+              <span id="val-sfx-vol">75%</span>
+            </div>
+          </label>
+          <label class="setting-row">
+            <span>Music Volume</span>
+            <div class="setting-control">
+              <input id="opt-music-vol" type="range" min="0" max="1" step="0.05" value="0.45">
+              <span id="val-music-vol">45%</span>
+            </div>
+          </label>
+          <label class="setting-row">
+            <span>Graphics Quality</span>
+            <div class="setting-control">
+              <select id="opt-quality" class="select-input">
+                <option value="low">Low (Fastest)</option>
+                <option value="medium" selected>Medium (Balanced)</option>
+                <option value="high">High (Crisp Shadows)</option>
+              </select>
+            </div>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-settings-close" class="btn btn-primary" type="button">DONE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS MODAL -->
+    <div id="controls-modal" class="menu-overlay hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-kicker">FIELD MANUAL</div>
+        <h2 class="modal-title">CONTROLS</h2>
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>W A S D</kbd><span>Move / Steer Glider</span></div>
+          <div class="ctrl-item"><kbd>SHIFT</kbd><span>Sprint</span></div>
+          <div class="ctrl-item"><kbd>SPACE</kbd><span>Jump (Hold for Higher)</span></div>
+          <div class="ctrl-item"><kbd>C</kbd><span>Crouch / Crouch Walk</span></div>
+          <div class="ctrl-item"><kbd>E</kbd><span>Climb Ledge / Deploy Glider</span></div>
+          <div class="ctrl-item"><kbd>MOUSE / Q</kbd><span>Rotate Camera / Reset View</span></div>
+          <div class="ctrl-item"><kbd>R</kbd><span>Return to Last Checkpoint</span></div>
+          <div class="ctrl-item"><kbd>ESC</kbd><span>Pause Menu</span></div>
+        </div>
+        <p class="controls-note">
+          Mobile &amp; Gamepad supported automatically. Look for bright vertical light beams to unlock checkpoints!
+        </p>
+        <div class="modal-footer">
+          <button id="btn-controls-close" class="btn btn-primary" type="button">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDITS MODAL -->
+    <div id="credits-modal" class="menu-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-kicker">EXPEDITION ARCHIVE</div>
+        <h2 class="modal-title">CREDITS</h2>
+        <div class="credits-body">
+          <p><strong>Cloudbound Summit</strong></p>
+          <p>A 3D vertical climbing adventure across 8 hand-crafted floating zones.</p>
+          <p>Built with WebGL, Three.js, modular Vanilla JavaScript, and Web Audio synthesis.</p>
+          <p class="credits-sub">Fonts: Chakra Petch &amp; Space Mono (SIL OFL 1.1).</p>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-credits-close" class="btn btn-primary" type="button">BACK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="victory-overlay" class="menu-overlay hidden">
+      <div class="modal-card victory-card">
+        <div class="modal-kicker">SUMMIT CONQUERED</div>
+        <h2 class="modal-title victory-title">CLOUDBOUND CHAMPION</h2>
+        <p class="victory-sub">You reached the radiant sanctuary above the clouds!</p>
+        <div class="victory-stats">
+          <div class="v-stat">
+            <span>SUMMIT HEIGHT</span>
+            <strong id="vic-height">480.0 m</strong>
+          </div>
+          <div class="v-stat">
+            <span>CLIMB TIME</span>
+            <strong id="vic-time">00:00</strong>
+          </div>
+          <div class="v-stat">
+            <span>PERSONAL BEST</span>
+            <strong id="vic-best">480.0 m</strong>
+          </div>
+        </div>
+        <div class="modal-stack">
+          <button id="btn-victory-continue" class="btn btn-accent" type="button">EXPLORE SUMMIT</button>
+          <button id="btn-victory-restart" class="btn btn-primary" type="button">CLIMB AGAIN</button>
+          <button id="btn-victory-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANDSCAPE MOBILE TOUCH CONTROLS -->
+    <div id="mobile-controls-layer" class="hidden" aria-label="Touch controls">
+      <div id="touch-camera-zone" class="touch-camera-zone" aria-label="Camera look area"></div>
+
+      <div id="joystick-zone" class="joystick-zone" aria-label="Movement joystick">
+        <div id="joystick-base" class="joystick-base">
+          <div class="joystick-dir-ring"></div>
+          <div id="joystick-thumb" class="joystick-thumb"></div>
+        </div>
+      </div>
+
+      <button id="btn-touch-cam-reset" class="touch-btn touch-btn-cam-reset" type="button" aria-label="Reset camera">
+        <span class="touch-btn-icon">◎</span>
+        <span class="touch-btn-label">CAM</span>
+      </button>
+
+      <div class="touch-action-cluster">
+        <button id="btn-touch-climb" class="touch-btn touch-btn-climb hidden" type="button" aria-label="Climb ledge">
+          <span class="touch-btn-icon">⤒</span>
+          <span class="touch-btn-label">CLIMB</span>
+        </button>
+
+        <button id="btn-touch-glide" class="touch-btn touch-btn-glide hidden" type="button" aria-label="Deploy glider">
+          <span class="touch-btn-icon">✦</span>
+          <span class="touch-btn-label">GLIDE</span>
+        </button>
+
+        <button id="btn-touch-sprint" class="touch-btn touch-btn-sprint" type="button" aria-label="Toggle sprint">
+          <span class="touch-btn-icon">»</span>
+          <span class="touch-btn-label">SPRINT</span>
+        </button>
+
+        <button id="btn-touch-crouch" class="touch-btn touch-btn-crouch" type="button" aria-label="Toggle crouch">
+          <span class="touch-btn-icon">⌄</span>
+          <span class="touch-btn-label">CROUCH</span>
+        </button>
+
+        <button id="btn-touch-jump" class="touch-btn touch-btn-jump" type="button" aria-label="Jump">
+          <span class="touch-btn-icon">▲</span>
+          <span class="touch-btn-label">JUMP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PORTRAIT ROTATE-DEVICE OVERLAY -->
+    <div id="rotate-overlay" class="rotate-overlay hidden" role="dialog" aria-modal="true" aria-label="Rotate device to landscape">
+      <div class="rotate-card">
+        <div class="rotate-icon" aria-hidden="true">📱</div>
+        <h2 class="rotate-title">ROTATE YOUR DEVICE TO LANDSCAPE</h2>
+        <p class="rotate-desc">
+          Cloudbound Summit is played in landscape mode only. Turn your device sideways to continue your climb.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/scene.js"></script>
+  <script type="module" src="js/platforms.js"></script>
+  <script type="module" src="js/special-platforms.js"></script>
+  <script type="module" src="js/world.js"></script>
+  <script type="module" src="js/character-animation.js"></script>
+  <script type="module" src="js/animation-state-machine.js"></script>
+  <script type="module" src="js/character.js"></script>
+  <script type="module" src="js/jumping.js"></script>
+  <script type="module" src="js/climbing-system.js"></script>
+  <script type="module" src="js/movement.js"></script>
+  <script type="module" src="js/camera.js"></script>
+  <script type="module" src="js/checkpoints.js"></script>
+  <script type="module" src="js/progression.js"></script>
+  <script type="module" src="js/hud.js"></script>
+  <script type="module" src="js/controls.js"></script>
+  <script type="module" src="js/virtual-joystick.js"></script>
+  <script type="module" src="js/orientation-manager.js"></script>
+  <script type="module" src="js/mobile-controls.js"></script>
+  <script type="module" src="js/audio.js"></script>
+  <script type="module" src="js/menus.js"></script>
+  <script type="module" src="js/game-manager.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
