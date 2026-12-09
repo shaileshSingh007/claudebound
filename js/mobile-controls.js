@@ -1,7 +1,7 @@
 /**
  * Landscape-Oriented Mobile Control System.
- * - Left-side VirtualJoystick (fixed outer ring, movable inner thumb, dead-zone)
- * - Right-half full-area camera swipe (multi-touch safe, smooth horizontal/vertical look)
+ * - Left-side Forward-Only Move button (direction controlled by camera slide)
+ * - Full-area camera swipe (multi-touch safe, rotates camera and character together)
  * - Lower-right Jump button (hold for variable jump height)
  * - Sprint toggle button with active indicator
  * - Contextual Climb / Mantle button (only visible near a climbable ledge)
@@ -15,9 +15,7 @@ export class MobileControls {
 
     this.layer = document.getElementById('mobile-controls-layer');
     this.cameraZone = document.getElementById('touch-camera-zone');
-    this.joyZone = document.getElementById('joystick-zone');
-    this.joyBase = document.getElementById('joystick-base');
-    this.joyThumb = document.getElementById('joystick-thumb');
+    this.btnForward = document.getElementById('btn-touch-forward');
 
     this.btnJump = document.getElementById('btn-touch-jump');
     this.btnSprint = document.getElementById('btn-touch-sprint');
@@ -31,6 +29,7 @@ export class MobileControls {
     this._camPointerId = null;
     this._lastCamX = 0;
     this._lastCamY = 0;
+    this._forwardPressed = false;
 
     this.state = {
       moveX: 0,
@@ -42,11 +41,7 @@ export class MobileControls {
       glide: false
     };
 
-    const { VirtualJoystick, OrientationManager } = window.Cloudbound;
-    this.joystick = new VirtualJoystick(this.joyZone, this.joyBase, this.joyThumb, {
-      deadZone: 0.14,
-      sensitivity: 1.0
-    });
+    const { OrientationManager } = window.Cloudbound;
 
     this.orientation = new OrientationManager({
       onPortraitPause: () => {
@@ -87,9 +82,7 @@ export class MobileControls {
     );
   }
 
-  setMoveSensitivity(val) {
-    this.joystick?.setSensitivity(val);
-  }
+  setMoveSensitivity(_val) {}
 
   requestLandscapeLock() {
     this.orientation?.requestLandscapeLock();
@@ -115,7 +108,8 @@ export class MobileControls {
   }
 
   _resetInputs() {
-    this.joystick?.reset();
+    this._forwardPressed = false;
+    this.btnForward?.classList.remove('pressed');
     this._camPointerId = null;
     this.state.moveX = 0;
     this.state.moveY = 0;
@@ -189,6 +183,17 @@ export class MobileControls {
   }
 
   _bindActionButtons() {
+    // Forward-only movement hold button
+    this._bindHoldButton(
+      this.btnForward,
+      () => {
+        this._forwardPressed = true;
+      },
+      () => {
+        this._forwardPressed = false;
+      }
+    );
+
     // Jump (hold for variable jump height)
     this._bindHoldButton(
       this.btnJump,
@@ -300,8 +305,8 @@ export class MobileControls {
     if (!this.gameplayActive || !this.touchDetected) {
       return null;
     }
-    this.state.moveX = this.joystick.x;
-    this.state.moveY = this.joystick.y;
+    this.state.moveX = 0;
+    this.state.moveY = this._forwardPressed ? 1 : 0;
     return this.state;
   }
 }
