@@ -242,13 +242,13 @@ export class ExplorerCharacter {
     this.stateMachine?.triggerRespawn();
   }
 
-  update(dt, state) {
+  update(dt, state, cameraYaw = null) {
     if (!this.root.visible) return;
     this.animTime += dt;
 
     const { position, velocity, grounded, isGliding, isClimbing, isMantling, isSprinting, isBraking, climbFaceYaw } = state;
 
-    // 1. Smooth character rotation (aligns to ledge face during climb/mantle, or movement vector otherwise)
+    // 1. Lock character facing to camera direction (or ledge face while climbing/mantling)
     const horizSpeed = Math.hypot(velocity.x, velocity.z);
     let yawDelta = 0;
 
@@ -258,15 +258,13 @@ export class ExplorerCharacter {
       while (diff < -Math.PI) diff += Math.PI * 2;
       const step = diff * (1 - Math.exp(-16 * dt));
       this.facingYaw += step;
-    } else if (horizSpeed > 0.35) {
-      const targetYaw = Math.atan2(velocity.x, velocity.z);
+    } else if (Number.isFinite(cameraYaw)) {
+      const targetYaw = Math.atan2(-Math.sin(cameraYaw), -Math.cos(cameraYaw));
       let diff = targetYaw - this.facingYaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      const turnSpeed = grounded ? 12.5 : 7.0;
-      const step = diff * (1 - Math.exp(-turnSpeed * dt));
-      this.facingYaw += step;
-      yawDelta = dt > 0.0001 ? step / dt : 0;
+      this.facingYaw = targetYaw;
+      yawDelta = dt > 0.0001 ? diff / dt : 0;
     }
 
     this.turnRate = damp(this.turnRate, THREE.MathUtils.clamp(yawDelta, -5, 5), 10, dt);
