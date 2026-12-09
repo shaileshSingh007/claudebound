@@ -12,71 +12,36 @@
   -webkit-user-select: none;
 }
 
-/* Right-half full-area camera swipe zone (leaves top-right HUD buttons unobstructed) */
+/* Full-area camera swipe zone (leaves top HUD buttons unobstructed) */
 .touch-camera-zone {
   position: absolute;
   top: 56px;
-  right: 0;
-  width: 56%;
+  left: 0;
+  width: 100%;
   height: calc(100% - 56px);
   pointer-events: auto;
   touch-action: none;
   z-index: 1;
 }
 
-/* Left-side Virtual Joystick Zone */
-.joystick-zone {
+/* Left-side Forward-Only Movement Button */
+.touch-btn-forward {
   position: absolute;
-  left: max(18px, env(safe-area-inset-left, 18px));
-  bottom: max(18px, env(safe-area-inset-bottom, 18px));
-  width: 172px;
-  height: 172px;
-  pointer-events: auto;
-  touch-action: none;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  left: max(24px, env(safe-area-inset-left, 24px));
+  bottom: max(22px, env(safe-area-inset-bottom, 22px));
+  width: 92px;
+  height: 92px;
+  z-index: 5;
+  background: radial-gradient(circle at 30% 25%, rgba(77, 227, 214, 0.36), rgba(14, 24, 40, 0.65));
+  border-color: rgba(77, 227, 214, 0.72);
 }
 
-.joystick-base {
-  position: relative;
-  width: 132px;
-  height: 132px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(14, 24, 40, 0.28) 0%, rgba(14, 24, 40, 0.56) 100%);
-  border: 2px solid rgba(255, 226, 168, 0.36);
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(4px);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+.touch-btn-forward .touch-btn-icon {
+  font-size: 26px;
 }
 
-.joystick-base.active {
-  border-color: rgba(77, 227, 214, 0.85);
-  box-shadow: inset 0 0 22px rgba(77, 227, 214, 0.18), 0 0 18px rgba(77, 227, 214, 0.28);
-}
-
-.joystick-dir-ring {
-  position: absolute;
-  inset: 10px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.16);
-  pointer-events: none;
-}
-
-.joystick-thumb {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 35% 30%, rgba(255, 240, 200, 0.92), rgba(245, 185, 66, 0.78));
-  border: 2px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-  will-change: transform;
+.touch-btn-forward .touch-btn-label {
+  font-size: 11px;
 }
 
 /* Right-side ergonomic thumb arc action cluster */
@@ -336,22 +301,12 @@
   }
 }
 
-/* Short landscape phones (e.g. 844x390) — tighten joystick & buttons so viewport stays open */
+/* Short landscape phones (e.g. 844x390) — tighten buttons so viewport stays open */
 @media (max-height: 440px) {
-  .joystick-zone {
-    width: 148px;
-    height: 148px;
-    bottom: max(10px, env(safe-area-inset-bottom, 10px));
-  }
-
-  .joystick-base {
-    width: 114px;
-    height: 114px;
-  }
-
-  .joystick-thumb {
-    width: 46px;
-    height: 46px;
+  .touch-btn-forward {
+    width: 80px;
+    height: 80px;
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
   }
 
   .touch-action-cluster {
