@@ -284,12 +284,10 @@
     <div id="mobile-controls-layer" class="hidden" aria-label="Touch controls">
       <div id="touch-camera-zone" class="touch-camera-zone" aria-label="Camera look area"></div>
 
-      <div id="joystick-zone" class="joystick-zone" aria-label="Movement joystick">
-        <div id="joystick-base" class="joystick-base">
-          <div class="joystick-dir-ring"></div>
-          <div id="joystick-thumb" class="joystick-thumb"></div>
-        </div>
-      </div>
+    <button id="btn-touch-forward" class="touch-btn touch-btn-forward" type="button" aria-label="Move forward">
+        <span class="touch-btn-icon">▲</span>
+        <span class="touch-btn-label">MOVE</span>
+      </button>
 
       <button id="btn-touch-cam-reset" class="touch-btn touch-btn-cam-reset" type="button" aria-label="Reset camera">
         <span class="touch-btn-icon">◎</span>
@@ -351,7 +349,6 @@
   <script type="module" src="js/progression.js"></script>
   <script type="module" src="js/hud.js"></script>
   <script type="module" src="js/controls.js"></script>
-  <script type="module" src="js/virtual-joystick.js"></script>
   <script type="module" src="js/orientation-manager.js"></script>
   <script type="module" src="js/mobile-controls.js"></script>
   <script type="module" src="js/audio.js"></script>
