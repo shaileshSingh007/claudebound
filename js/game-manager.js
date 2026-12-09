@@ -260,7 +260,7 @@ export class GameManager {
       }
 
       if (this.mode === 'playing') {
-        this.character.update(clampedDt, this.movement.state);
+        this.character.update(clampedDt, this.movement.state, this.camera.yaw);
         this.camera.update(clampedDt, 'playing', this.movement.state, this.character.facingYaw, input);
         this.gameScene.updateAtmosphere(this.movement.state.position, this.elapsed, clampedDt);
         this.hud.update(clampedDt, this.progression, this.checkpoints.getActiveInfo(), this.movement.state);
