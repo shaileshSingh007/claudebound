@@ -127,20 +127,9 @@ export class DesktopControls {
    * Polls desktop keyboard, hardware gamepad, and optional mobile touch input into one unified input object.
    */
   poll(mobileInput = null) {
-    let mx = 0;
     let my = 0;
 
-    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) mx -= 1;
-    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
-    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) my += 1;
-    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) my -= 1;
-
-    // Normalize digital keyboard diagonals
-    const keyLen = Math.hypot(mx, my);
-    if (keyLen > 1) {
-      mx /= keyLen;
-      my /= keyLen;
-    }
+    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) my = 1;
 
     let walk = this.keys.has('AltLeft') || this.keys.has('AltRight');
     let run = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
@@ -170,13 +159,10 @@ export class DesktopControls {
 
         if (this.enabled) {
           const deadzone = 0.16;
-          const lx = pad.axes[0] || 0;
           const ly = pad.axes[1] || 0;
-          const lMag = Math.hypot(lx, ly);
-          if (lMag > deadzone) {
-            const norm = Math.min(1, (lMag - deadzone) / (1 - deadzone));
-            mx += (lx / lMag) * norm;
-            my -= (ly / lMag) * norm;
+          if (-ly > deadzone) {
+            const norm = Math.min(1, (-ly - deadzone) / (1 - deadzone));
+            my = Math.max(my, norm);
           }
 
           const rx = pad.axes[2] || 0;
@@ -212,11 +198,10 @@ export class DesktopControls {
       }
     }
 
-    // Merge mobile landscape controls seamlessly into the exact same movement input
+    // Merge mobile forward-only controls seamlessly into the exact same movement input
     if (mobileInput) {
-      if (Math.abs(mobileInput.moveX) > 0.01 || Math.abs(mobileInput.moveY) > 0.01) {
-        mx = mobileInput.moveX;
-        my = mobileInput.moveY;
+      if (mobileInput.moveY > 0.01) {
+        my = Math.max(my, mobileInput.moveY);
       }
       if (mobileInput.run) run = true;
       if (mobileInput.jump) jump = true;
@@ -230,15 +215,8 @@ export class DesktopControls {
       this.crouchToggle = false;
     }
 
-    // Final vector clamp preserving analog circle
-    const finalLen = Math.hypot(mx, my);
-    if (finalLen > 1) {
-      mx /= finalLen;
-      my /= finalLen;
-    }
-
-    this.input.moveX = mx;
-    this.input.moveY = my;
+    this.input.moveX = 0;
+    this.input.moveY = Math.max(0, Math.min(1, my));
     this.input.walk = walk;
     this.input.run = run;
     this.input.jump = jump;
