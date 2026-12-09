@@ -237,14 +237,12 @@ export class MovementController {
       }
     }
 
-    // 2. Compute camera-relative desired horizontal direction
+    // 2. Compute camera-relative forward-only horizontal direction
     this._forward.set(-Math.sin(cameraYaw), 0, -Math.cos(cameraYaw));
-    this._right.set(Math.cos(cameraYaw), 0, -Math.sin(cameraYaw));
-    this._wishDir.set(0, 0, 0);
-    this._wishDir.addScaledVector(this._forward, input.moveY);
-    this._wishDir.addScaledVector(this._right, input.moveX);
-    const wishLen = this._wishDir.length();
-    if (wishLen > 1) this._wishDir.divideScalar(wishLen);
+    const forwardInput = Math.max(0, Math.min(1, input.moveY));
+    this._wishDir.copy(this._forward).multiplyScalar(forwardInput);
+    const wishLen = forwardInput;
+    const facingYaw = Math.atan2(this._forward.x, this._forward.z);
 
     // 2b. Contextual Ledge Climb / Mantle Detection
     const climbPressed = Boolean(input.climb) && !this._climbPressedPrev;
@@ -254,7 +252,7 @@ export class MovementController {
     if (this.climbing && !s.isGliding) {
       ledge = this.climbing.detectLedge(
         s.position,
-        this.character?.facingYaw ?? Math.PI,
+        facingYaw,
         this._wishDir,
         s.grounded,
         this.radius
@@ -310,11 +308,10 @@ export class MovementController {
     let targetVx = this._wishDir.x * targetSpeed;
     let targetVz = this._wishDir.z * targetSpeed;
 
-    // When gliding without stick input, maintain a gentle forward aerodynamic drift
+    // When gliding without forward input, maintain a gentle forward aerodynamic drift
     if (s.isGliding && !isMoving) {
-      const yaw = this.character?.facingYaw ?? Math.PI;
-      targetVx = Math.sin(yaw) * 3.4;
-      targetVz = Math.cos(yaw) * 3.4;
+      targetVx = Math.sin(facingYaw) * 3.4;
+      targetVz = Math.cos(facingYaw) * 3.4;
     }
 
     const onSlippery = s.grounded && s.groundPlatform && s.groundPlatform.slippery;
