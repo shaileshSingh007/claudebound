@@ -27,30 +27,30 @@
 /* Left-side Forward-Only Movement Button */
 .touch-btn-forward {
   position: absolute;
-  left: max(24px, env(safe-area-inset-left, 24px));
-  bottom: max(22px, env(safe-area-inset-bottom, 22px));
-  width: 92px;
-  height: 92px;
+  left: max(20px, env(safe-area-inset-left, 20px));
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  width: 68px;
+  height: 68px;
   z-index: 5;
   background: radial-gradient(circle at 30% 25%, rgba(77, 227, 214, 0.36), rgba(14, 24, 40, 0.65));
   border-color: rgba(77, 227, 214, 0.72);
 }
 
 .touch-btn-forward .touch-btn-icon {
-  font-size: 26px;
+  font-size: 20px;
 }
 
 .touch-btn-forward .touch-btn-label {
-  font-size: 11px;
+  font-size: 9px;
 }
 
-/* Right-side ergonomic thumb arc action cluster */
+/* Right-side action cluster: Glide, Sprint, Crouch aligned horizontally left of Jump */
 .touch-action-cluster {
   position: absolute;
-  right: max(22px, env(safe-area-inset-right, 22px));
-  bottom: max(18px, env(safe-area-inset-bottom, 18px));
-  width: 215px;
-  height: 195px;
+  right: max(16px, env(safe-area-inset-right, 16px));
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  width: 248px;
+  height: 146px;
   pointer-events: none;
   z-index: 5;
 }
@@ -75,15 +75,15 @@
 }
 
 .touch-btn-icon {
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1;
 }
 
 .touch-btn-label {
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 8px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -100,78 +100,82 @@
   color: #e6fffd;
 }
 
-/* Primary Jump button — large, comfortable lower-right thumb target */
+/* Primary Jump button — compact lower-right thumb target */
 .touch-btn-jump {
-  right: 12px;
-  bottom: 12px;
-  width: 82px;
-  height: 82px;
+  right: 8px;
+  bottom: 10px;
+  width: 64px;
+  height: 64px;
   background: radial-gradient(circle at 30% 25%, rgba(245, 185, 66, 0.42), rgba(20, 32, 52, 0.65));
   border-color: rgba(255, 215, 128, 0.72);
 }
 
 .touch-btn-jump .touch-btn-icon {
-  font-size: 24px;
+  font-size: 19px;
 }
 
 .touch-btn-jump .touch-btn-label {
-  font-size: 11px;
+  font-size: 9px;
 }
 
-/* Sprint button — above-left of Jump */
-.touch-btn-sprint {
-  right: 108px;
-  bottom: 66px;
-  width: 60px;
-  height: 60px;
-}
-
-/* Crouch button — left of Jump */
+/* Crouch button — horizontally aligned immediately left of Jump */
 .touch-btn-crouch {
-  right: 108px;
-  bottom: 2px;
-  width: 58px;
-  height: 58px;
+  right: 82px;
+  bottom: 10px;
+  width: 46px;
+  height: 46px;
+}
+
+/* Sprint button — horizontally aligned left of Crouch */
+.touch-btn-sprint {
+  right: 138px;
+  bottom: 10px;
+  width: 46px;
+  height: 46px;
+}
+
+/* Contextual Glide button — horizontally aligned left of Sprint (appears when airborne) */
+.touch-btn-glide {
+  right: 194px;
+  bottom: 10px;
+  width: 46px;
+  height: 46px;
+  background: rgba(245, 185, 66, 0.28);
+  border-color: rgba(255, 215, 128, 0.78);
 }
 
 /* Contextual Climb / Mantle button — highlights brightly above Jump when near a ledge */
 .touch-btn-climb {
-  right: 16px;
-  bottom: 108px;
-  width: 72px;
-  height: 72px;
+  right: 13px;
+  bottom: 84px;
+  width: 54px;
+  height: 54px;
   background: radial-gradient(circle, rgba(77, 227, 214, 0.48), rgba(14, 42, 52, 0.78));
   border-color: #62fff2;
   box-shadow: 0 0 18px rgba(77, 227, 214, 0.55);
   animation: climbPulse 1.2s ease-in-out infinite;
 }
 
-/* Contextual Glide button — appears when airborne */
-.touch-btn-glide {
-  right: 102px;
-  bottom: 132px;
-  width: 62px;
-  height: 62px;
-  background: rgba(245, 185, 66, 0.28);
-  border-color: rgba(255, 215, 128, 0.78);
+.touch-btn-climb .touch-btn-icon {
+  font-size: 16px;
 }
 
-/* Camera Reset button — clean utility button near top-right below HUD icons */
+/* Camera Reset button — compact utility button near top-right below HUD icons */
 .touch-btn-cam-reset {
   position: absolute;
   top: max(62px, calc(env(safe-area-inset-top, 10px) + 50px));
   right: max(56px, calc(env(safe-area-inset-right, 12px) + 42px));
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   z-index: 5;
 }
 
 .touch-btn-cam-reset .touch-btn-icon {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .touch-btn-cam-reset .touch-btn-label {
-  font-size: 8px;
+  font-size: 7px;
 }
 
 @keyframes climbPulse {
@@ -304,41 +308,66 @@
 /* Short landscape phones (e.g. 844x390) — tighten buttons so viewport stays open */
 @media (max-height: 440px) {
   .touch-btn-forward {
-    width: 80px;
-    height: 80px;
-    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    width: 58px;
+    height: 58px;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+  }
+
+  .touch-btn-forward .touch-btn-icon {
+    font-size: 18px;
   }
 
   .touch-action-cluster {
     bottom: max(10px, env(safe-area-inset-bottom, 10px));
-    width: 195px;
-    height: 175px;
+    width: 220px;
+    height: 130px;
+  }
+
+  .touch-btn-icon {
+    font-size: 13px;
+  }
+
+  .touch-btn-label {
+    font-size: 7.5px;
   }
 
   .touch-btn-jump {
-    width: 74px;
-    height: 74px;
+    right: 6px;
+    bottom: 8px;
+    width: 56px;
+    height: 56px;
   }
 
-  .touch-btn-sprint {
-    right: 98px;
-    bottom: 60px;
-    width: 54px;
-    height: 54px;
+  .touch-btn-jump .touch-btn-icon {
+    font-size: 17px;
   }
 
   .touch-btn-crouch {
-    right: 98px;
-    bottom: 2px;
-    width: 52px;
-    height: 52px;
+    right: 70px;
+    bottom: 8px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .touch-btn-sprint {
+    right: 120px;
+    bottom: 8px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .touch-btn-glide {
+    right: 170px;
+    bottom: 8px;
+    width: 42px;
+    height: 42px;
   }
 
   .touch-btn-climb {
-    right: 14px;
-    bottom: 94px;
-    width: 64px;
-    height: 64px;
+    right: 10px;
+    bottom: 72px;
+    width: 48px;
+    height: 48px;
   }
 
   .checkpoint-card {
