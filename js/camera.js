@@ -12,10 +12,10 @@ export class ThirdPersonCamera {
     this.pm = platformManager;
 
     this.yaw = 0; // 0 looks along -Z (forward up the climb)
-    this.pitch = 0.30; // comfortable over-the-shoulder downward angle
-    this.defaultPitch = 0.30;
-    this.minPitch = -0.45;
-    this.maxPitch = 1.15;
+    this.pitch = 0.32; // over-the-head downward angle
+    this.defaultPitch = 0.32;
+    this.minPitch = 0.16; // always stays above the character's head
+    this.maxPitch = 1.05;
 
     this.baseFov = 62;
     this.currentFov = 62;
@@ -35,6 +35,9 @@ export class ThirdPersonCamera {
     this.lookTarget = new THREE.Vector3(0, 1.5, 0);
     this.desiredPos = new THREE.Vector3();
     this.currentPos = new THREE.Vector3(0, 3.6, 6.2);
+    this._followPivot = new THREE.Vector3(0, 0, 0);
+    this._smoothLookYOffset = 1.65;
+    this._smoothLead = 0.45;
     this.orbitAngle = 0.4;
 
     this._tmpDir = new THREE.Vector3();
@@ -81,6 +84,9 @@ export class ThirdPersonCamera {
     this.backwardMoveTimer = 0;
     this.resetAnimTimer = 0;
     this.smoothDistance = this.targetDistance;
+    this._followPivot.copy(playerPos);
+    this._smoothLookYOffset = 1.65;
+    this._smoothLead = 0.45;
     this.lookTarget.set(playerPos.x, playerPos.y + 1.6, playerPos.z);
     this._computeDesired(playerPos, this.targetDistance, 0);
     this.currentPos.copy(this.desiredPos);
@@ -179,7 +185,7 @@ export class ThirdPersonCamera {
       return;
     }
 
-    // Active gameplay follow camera
+    // Active gameplay follow camera — always behind the character's back and above the head
     if (this.manualLookTimer > 0) {
       this.manualLookTimer = Math.max(0, this.manualLookTimer - dt);
     }
@@ -194,46 +200,19 @@ export class ThirdPersonCamera {
     }
 
     const p = playerState.position;
-    const v = playerState.velocity;
-    const horizSpeed = Math.hypot(v.x, v.z);
+    const isClimbingOrMantling = playerState.isClimbing || playerState.isMantling;
 
-    // Smoothly orbit behind the character's back when moving without active manual mouse look
-    if (this.manualLookTimer <= 0 && this.resetAnimTimer <= 0 && horizSpeed > 0.65) {
+    // Keep camera behind the character's back while climbing/mantling a ledge
+    if (isClimbingOrMantling) {
       const behindYaw = normalizeAngle(characterFacingYaw + Math.PI);
       const yawDiff = normalizeAngle(behindYaw - this.yaw);
-      const absDiff = Math.abs(yawDiff);
-
+      this.yaw = normalizeAngle(this.yaw + yawDiff * (1 - Math.exp(-10 * dt)));
+    } else if (this.manualLookTimer <= 0 && this.resetAnimTimer <= 0) {
       const moveY = input ? input.moveY : 0;
-      const moveX = input ? input.moveX : 0;
-      const isSteppingBackOnly = moveY < -0.25 && Math.abs(moveX) < 0.25;
-
-      if (isSteppingBackOnly) {
-        this.backwardMoveTimer += dt;
-      } else {
-        this.backwardMoveTimer = Math.max(0, this.backwardMoveTimer - dt * 3);
-      }
-
-      if (!isSteppingBackOnly || this.backwardMoveTimer > 0.75) {
-        const baseRate = playerState.isGliding
-          ? 3.8
-          : playerState.isSprinting
-            ? 3.2
-            : playerState.isRunning
-              ? 2.8
-              : 2.2;
-        const speedFactor = THREE.MathUtils.clamp(horizSpeed / 6.0, 0.35, 1.25);
-        const turnBoost = absDiff > 0.35 ? 1.25 : 1.0;
-        const alignAlpha = 1 - Math.exp(-baseRate * speedFactor * turnBoost * dt);
-        this.yaw = normalizeAngle(this.yaw + yawDiff * alignAlpha);
-      }
-
-      // Gently guide pitch back toward comfortable climbing angle when moving forward
       if (moveY > 0.2 || playerState.isGliding) {
-        const targetPitch = playerState.isGliding ? 0.24 : this.defaultPitch;
-        this.pitch = THREE.MathUtils.lerp(this.pitch, targetPitch, 1 - Math.exp(-1.1 * dt));
+        const targetPitch = playerState.isGliding ? 0.26 : this.defaultPitch;
+        this.pitch = THREE.MathUtils.lerp(this.pitch, targetPitch, 1 - Math.exp(-1.2 * dt));
       }
-    } else if (horizSpeed <= 0.65) {
-      this.backwardMoveTimer = 0;
     }
 
     // Dynamic FOV for sprint & glide speed sensation
@@ -249,28 +228,31 @@ export class ThirdPersonCamera {
       this.camera.updateProjectionMatrix();
     }
 
-    // Look target tracks player smoothly with context-aware framing (climb/glide/fall)
-    const isClimbingOrMantling = playerState.isClimbing || playerState.isMantling;
+    // Smoothly track character position while keeping yaw angle locked directly behind back
+    const pivotLerpXZ = 1 - Math.exp(-16 * dt);
+    const pivotLerpY = 1 - Math.exp(-(playerState.grounded ? 12 : 16) * dt);
+    this._followPivot.x = THREE.MathUtils.lerp(this._followPivot.x, p.x, pivotLerpXZ);
+    this._followPivot.y = THREE.MathUtils.lerp(this._followPivot.y, p.y, pivotLerpY);
+    this._followPivot.z = THREE.MathUtils.lerp(this._followPivot.z, p.z, pivotLerpXZ);
+
     const lookYOffset = playerState.isFalling
-      ? 0.65
+      ? 0.85
       : isClimbingOrMantling
         ? 1.95
         : 1.65;
     const leadAmount = playerState.isGliding ? 1.15 : isClimbingOrMantling ? 0.65 : 0.45;
-    this._tmpTargetGoal.set(
-      p.x + Math.sin(characterFacingYaw) * leadAmount,
-      p.y + lookYOffset,
-      p.z + Math.cos(characterFacingYaw) * leadAmount
-    );
-    const targetLerpXZ = 1 - Math.exp(-12 * dt);
-    const targetLerpY = 1 - Math.exp(-(playerState.grounded ? 9.5 : 12.5) * dt);
-    this.lookTarget.x = THREE.MathUtils.lerp(this.lookTarget.x, this._tmpTargetGoal.x, targetLerpXZ);
-    this.lookTarget.y = THREE.MathUtils.lerp(this.lookTarget.y, this._tmpTargetGoal.y, targetLerpY);
-    this.lookTarget.z = THREE.MathUtils.lerp(this.lookTarget.z, this._tmpTargetGoal.z, targetLerpXZ);
+    this._smoothLookYOffset = THREE.MathUtils.lerp(this._smoothLookYOffset, lookYOffset, 1 - Math.exp(-8 * dt));
+    this._smoothLead = THREE.MathUtils.lerp(this._smoothLead, leadAmount, 1 - Math.exp(-8 * dt));
 
-    // Compute collision-safe distance with fast pull-in and smooth ease-out
-    const idealDist = this._getIdealDistance(p, playerState);
-    this._computeDesired(p, idealDist, 0);
+    this.lookTarget.set(
+      this._followPivot.x - Math.sin(this.yaw) * this._smoothLead,
+      this._followPivot.y + this._smoothLookYOffset,
+      this._followPivot.z - Math.cos(this.yaw) * this._smoothLead
+    );
+
+    // Collision-safe camera distance with fast pull-in and smooth ease-out
+    const idealDist = this._getIdealDistance(this._followPivot, playerState);
+    this._computeDesired(this._followPivot, idealDist, 0);
     const totalLen = this.desiredPos.distanceTo(this.lookTarget);
     const safeDistHead = this._computeSafeDistance(this.lookTarget, this.desiredPos, totalLen, p.y);
 
@@ -290,14 +272,15 @@ export class ThirdPersonCamera {
     const compression = THREE.MathUtils.clamp((idealDist - this.smoothDistance) / Math.max(idealDist, 1), 0, 1);
     const extraLift = compression * 1.15 + (isClimbingOrMantling ? 0.35 : 0);
 
-    this._computeDesired(p, this.smoothDistance, extraLift);
+    this._computeDesired(this._followPivot, this.smoothDistance, extraLift);
 
-    // Keep camera above ground floor
-    if (this.desiredPos.y < 0.95 && p.y >= -0.5) {
-      this.desiredPos.y = 0.95;
+    // Guarantee camera stays above character's head (1.78m) and above floor
+    const minCamY = Math.max(0.95, this._followPivot.y + 2.05);
+    if (this.desiredPos.y < minCamY) {
+      this.desiredPos.y = minCamY;
     }
 
-    this.currentPos.lerp(this.desiredPos, 1 - Math.exp(-14 * dt));
+    this.currentPos.copy(this.desiredPos);
     this.camera.position.copy(this.currentPos);
     this.camera.lookAt(this.lookTarget);
   }
